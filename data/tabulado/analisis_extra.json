@@ -1,0 +1,47 @@
+{
+  "bootstrap_ic95": {
+    "auc_roc_modelo": [
+      0.8206,
+      0.8372
+    ],
+    "auc_roc_clim": [
+      0.7594,
+      0.7803
+    ],
+    "dif_auc_roc": [
+      0.0517,
+      0.0667
+    ],
+    "auc_pr_modelo": [
+      0.6504,
+      0.6915
+    ],
+    "auc_pr_clim": [
+      0.5168,
+      0.567
+    ],
+    "dif_auc_pr": [
+      0.1113,
+      0.1467
+    ],
+    "brier_modelo": [
+      0.1452,
+      0.1538
+    ],
+    "brier_clim": [
+      0.1711,
+      0.1797
+    ],
+    "dif_brier": [
+      -0.029,
+      -0.0229
+    ],
+    "replicas": 500
+  },
+  "ablacion_sin_clima": {
+    "auc_roc": 0.8264,
+    "auc_pr": 0.6625,
+    "brier": 0.1509,
+    "n_features": 21
+  }
+}

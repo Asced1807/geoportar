@@ -1,0 +1,32 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Configuración local con claves (no subir)
+.env
+# Copias locales de documentos
+/Modelo Predictivo de Apagones de Luz.pdf
+
+# Datos descargados (se regeneran con los scripts de etl/)
+data/oc/
+data/clima/
+data/tabulado/eval_predicciones_test.csv.gz
+# Salidas de LaTeX
+docs/articulo/*.aux
+docs/articulo/*.log
+data/capas_rd/
+# Copias viejas y archivos de herramientas
+mai_backu.py
+*.resolved
+# LaTeX: el PDF que se publica es Prediccion_apagones_RD_Coronado_2026.pdf
+docs/articulo/articulo.pdf
+docs/articulo/*.synctex.gz
+# Informe viejo (mayo 2026): usaba la encuesta sintética de 2024, no se publica
+docs/Geoportal_Electrico_RD_Investigacion.*

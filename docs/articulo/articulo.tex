@@ -1,0 +1,455 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-nodecimaldot,es-tabla]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{needspace}
+\usepackage{etoolbox}
+\usepackage[explicit]{titlesec}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+\graphicspath{{../figuras/}}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{0.35em}
+
+% ── Títulos bien separados: si no cabe el título con unas líneas de texto, salta de página ──
+\titleformat{\section}{\Large\bfseries}{\thesection.}{0.6em}{#1}[{\vspace{0.15em}\titlerule[0.6pt]}]
+\titleformat{name=\section,numberless}{\Large\bfseries}{}{0em}{#1}[{\vspace{0.15em}\titlerule[0.6pt]}]
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.6em}{#1}
+\titlespacing*{\section}{0pt}{2.2em}{1.1em}
+\titlespacing*{\subsection}{0pt}{1.5em}{0.6em}
+\pretocmd{\section}{\needspace{14\baselineskip}}{}{}
+\pretocmd{\subsection}{\needspace{8\baselineskip}}{}{}
+\widowpenalty=10000
+\clubpenalty=10000
+
+\title{\textbf{Apagones en la República Dominicana: evidencia horaria 2019--2026, sobrecarga de la red de distribución y predicción con un día de antelación}}
+\author{Elvin Coronado Reyes\\[0.3em]
+\small Investigador independiente, Santo Domingo, República Dominicana}
+\date{Noviembre de 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent La República Dominicana no ha resuelto el suministro eléctrico continuo. En 2026 la demanda máxima del Sistema Eléctrico Nacional Interconectado (SENI) superó por primera vez los 4\,100~MW, las distribuidoras (EDE) pierden cerca del 43~\% de la energía que compran y el país sufrió dos colapsos generales o casi generales en menos de cuatro meses (11 de noviembre de 2025 y 23 de febrero de 2026). Este trabajo construye un conjunto de datos abierto a partir del reporte oficial de \emph{Potencia No Servida} (PNS) del Organismo Coordinador (OC-SENI): 2\,889 días completos (enero de 2019 a noviembre de 2026), por hora, por distribuidora y por 14 causas. Se obtienen cuatro resultados. (1) Tras el régimen de déficit de generación de 2019 (1\,895~GWh no servidos), la energía no servida cayó a 154--272~GWh anuales, pero vuelve a crecer desde 2024, con EDEESTE en apagón el 45~\% de las horas de 2026. (2) Los cortes por \emph{sobrecarga de la red de distribución} pasaron de 0{,}05~GWh en 2021 a 10{,}4~GWh en 2024; el 95~\% ocurre entre mayo y octubre y el 78~\% entre las 19:00 y las 01:00, la huella típica de transformadores de distribución saturados por carga residencial de climatización, coherente con la densificación urbana sobre una red dimensionada para viviendas unifamiliares. (3) La métrica oficial casi no registra el colapso del 11 de noviembre de 2025 (pico de 160~MW), por lo que no sirve para medir eventos sistémicos. (4) Un modelo de \emph{gradient boosting} predice con un día de antelación las horas con al menos 10~MW no servidos con un AUC-ROC de 0{,}829 (IC~95~\%: 0{,}821--0{,}837) en un periodo de prueba que no vio, frente a 0{,}770 de la climatología. La predictibilidad viene de la recurrencia operativa, no del clima. Se discuten los efectos sobre salud, educación e inversión tecnológica y se proponen medidas concretas.
+
+\medskip
+\noindent\textbf{Palabras clave:} apagones; potencia no servida; sobrecarga de transformadores; densificación urbana; predicción; datos abiertos; República Dominicana.
+\end{abstract}
+
+\begin{center}\rule{0.6\linewidth}{0.4pt}\end{center}
+\noindent\textbf{Abstract.} The Dominican Republic has not achieved continuous electricity supply. In 2026 peak demand on the national grid (SENI) exceeded 4,100~MW for the first time, distribution companies lose about 43\% of the energy they buy, and the country suffered two general or near-general blackouts in under four months (11 November 2025 and 23 February 2026). We build an open dataset from the official \emph{Unserved Power} report of the system operator (OC-SENI): 2,889 complete days (January 2019--November 2026), hourly, by distribution company and by 14 causes. Four results emerge. (1) After the generation-deficit regime of 2019 (1,895~GWh unserved), unserved energy fell to 154--272~GWh per year, but has been rising again since 2024. (2) Outages caused by \emph{distribution-network overload} grew from 0.05~GWh in 2021 to 10.4~GWh in 2024; 95\% occur between May and October and 78\% between 19:00 and 01:00, the signature of distribution transformers saturated by residential cooling load, consistent with urban densification on a network sized for single-family housing. (3) The official metric barely records the 11 November 2025 collapse (160~MW peak) and is therefore unfit to measure systemic events. (4) A gradient boosting model forecasts, one day ahead, hours with at least 10~MW unserved with an AUC-ROC of 0.829 (95\% CI 0.821--0.837) on an unseen test period, versus 0.770 for climatology. Predictability comes from operational recurrence, not weather. We discuss the effects on health, education and technology investment and propose concrete measures.
+
+\noindent\textbf{Keywords:} power outages; unserved power; transformer overload; urban densification; forecasting; open data; Dominican Republic.
+
+\clearpage
+\section{Introducción}
+
+Sin electricidad continua no funcionan un quirófano, un aula con proyector, un servidor ni una línea de producción. En la República Dominicana esa condición básica sigue sin cumplirse. Los indicadores de calidad de la Superintendencia de Electricidad (SIE) registran, solo en abril de 2026, un tiempo medio de interrupción por cliente (SAIDI) de 10{,}7, 12{,}8 y 11{,}1 horas en EDENORTE, EDESUR y EDEESTE \cite{sie2026}. El 11 de noviembre de 2025 el SENI colapsó por una falla en transmisión, el primer apagón general desde 2015 \cite{ieuasd2025}, y el 23 de febrero de 2026 se produjo otra falla mayor \cite{ieuasd2026}.
+
+El problema no es solo técnico. Las EDE perdieron el 42{,}9~\% de la energía que compraron entre enero y noviembre de 2025 (7\,418{,}6~GWh no facturados de 19\,091{,}1~GWh) \cite{perdidas2025}, con un costo estimado de unos 1\,700 millones de dólares en el año \cite{mercado2026}. Ese déficit lo cubre el presupuesto público y compite con salud y educación por los mismos recursos.
+
+Al mismo tiempo, el consumo crece. La demanda máxima del SENI marcó 4\,077{,}97~MW el 17 de junio de 2026 \cite{mem2026} y 4\,166{,}52~MW el 16 de julio de 2026 \cite{elcaribe2026}. La población pasó de 10\,760\,028 habitantes en el censo de 2022 \cite{censo2022} a unos 10{,}8--11{,}1 millones según las proyecciones de la ONE para 2026 \cite{one2026}. Más personas, más viviendas, más aires acondicionados y más negocios se conectan a una red de distribución que no crece al mismo ritmo.
+
+Los indicadores agregados describen el tamaño del problema, pero no dicen \emph{cuándo}, \emph{dónde} ni \emph{por qué} se corta la luz. Este trabajo usa los datos horarios públicos del Organismo Coordinador para responder a tres preguntas:
+\begin{enumerate}\setlength\itemsep{0.1em}
+  \item ¿Cómo han evolucionado la magnitud y las causas de la energía no servida entre 2019 y 2026?
+  \item ¿Hay evidencia de que la red de distribución esté llegando a su límite físico por el crecimiento de la carga?
+  \item ¿Se pueden predecir las horas de apagón con un día de antelación mejor que con reglas simples?
+\end{enumerate}
+
+\section{Contexto: por qué importa la continuidad del suministro}
+
+\subsection{Salud}
+
+Un hospital sin red depende de su planta de emergencia, que tiene combustible, mantenimiento y capacidad limitados. Durante el colapso del 11 de noviembre de 2025 los hospitales y clínicas operaron con generadores y limitaron la atención a emergencias y procedimientos urgentes \cite{nmas2025}. La literatura internacional documenta el daño: el apagón de Nueva York de agosto de 2003 se asoció a un aumento de la mortalidad accidental y no accidental \cite{anderson2012}, y una revisión sistemática de cortes de suministro encontró efectos sobre pacientes con equipos médicos eléctricos en casa, intoxicaciones por monóxido de carbono por el uso de generadores y deterioro de la cadena de frío de alimentos y medicamentos \cite{klinger2014}. La OMS y el Banco Mundial consideran el suministro fiable una condición para la atención sanitaria \cite{who2023}: vacunas, oxígeno, incubadoras, diálisis y laboratorio dependen de él.
+
+\subsection{Educación}
+
+La enseñanza actual depende de la electricidad: proyectores, laboratorios, computadoras, internet y ventilación en un clima tropical. Hay reportes de escuelas que despachan antes de hora a los estudiantes por el calor durante los cortes \cite{juanbosch} y de centros donde la luz se va a diario y no vuelve en toda la jornada, con 441 alumnos afectados en un solo plantel \cite{urena2024}. Durante el apagón del 23 de febrero de 2026 se cayeron las clases virtuales y el internet en escuelas y colegios del Distrito Nacional y de la provincia Santo Domingo \cite{diariolibre2026b}. Ninguna institución publica cuántas horas de clase se pierden por apagones, y eso ya es un hallazgo: el costo educativo de los cortes no se mide.
+
+\subsection{Economía, tecnología e inversión}
+
+En la Encuesta de Empresas del Banco Mundial de 2010, alrededor de la mitad de las empresas dominicanas calificó la electricidad como un obstáculo importante o muy severo (26{,}4~\% y 23{,}3~\%, cálculo propio con los microdatos) \cite{wbes2010}, y en la ronda de 2016 fue el segundo obstáculo más citado y el primero entre las pequeñas empresas \cite{nrel2020}. La evidencia causal de otros países es clara: la escasez eléctrica redujo la productividad de la industria en la India \cite{allcott2016} y en China \cite{fishervanden2015}, y el Banco Mundial estima que las interrupciones de infraestructura cuestan a las empresas de países de ingreso bajo y medio cientos de miles de millones de dólares al año \cite{hallegatte2019}.
+
+Para la economía digital la exigencia es mayor. Un centro de datos certificado requiere una disponibilidad de suministro y respaldo que se mide en minutos de interrupción al \emph{año} \cite{uptime}, no en horas al mes. El país anunció un puerto de intercambio digital de Google de unos 500 millones de dólares \cite{google2026}, pero un SAIDI de 10--13 horas \emph{mensuales} obliga a cualquier inversión de ese tipo a llevar su propia generación y almacenamiento, lo que encarece al país frente a competidores regionales con redes más fiables.
+
+\subsection{Calidad del servicio desigual}
+
+Durante años, las EDE han clasificado los circuitos según su nivel de cobranza: los circuitos ``A'' o ``24 horas'' (cobranza superior al 90~\%) reciben servicio continuo, y los circuitos B, C y D reciben cortes programados más largos \cite{circuitos2012}. El criterio es comercial, no técnico ni social. Un cliente que paga a tiempo pero vive en un circuito con muchas pérdidas recibe menos horas de servicio de las que paga, y escuelas, centros de salud y pequeños negocios de esos circuitos sufren los mismos cortes que las conexiones irregulares. La PNS oficial no se publica por circuito, así que esta desigualdad no se puede cuantificar con datos abiertos.
+
+\section{Datos}
+
+\subsection{Potencia no servida (OC-SENI)}
+
+La fuente principal es el servicio web público del reporte de Potencia No Servida del OC-SENI \cite{ocpns}. Para cada día devuelve 42 series (3 distribuidoras $\times$ 14 causas) con el valor en MW de cada una de las 24 horas. Se descargó el periodo del 1 de enero de 2019 al 28 de noviembre de 2026 con un script reproducible. Se obtuvieron 2\,889 días, todos completos y sin fallos de descarga: 2\,912\,112 registros (fecha, hora, distribuidora, causa, MW). Como la PNS es un promedio horario en MW, la suma de los valores horarios equivale a la energía no servida (ENS) en MWh.
+
+Las 14 causas se agruparon en cuatro familias:
+\begin{itemize}\setlength\itemsep{0.1em}
+  \item \textbf{Mantenimiento}: programado, correctivo y nuevas instalaciones.
+  \item \textbf{Generación}: déficit de generación coordinado por el CCE, falla en equipo de generación, gestión de demanda y deslastres por baja frecuencia.
+  \item \textbf{Transmisión}: salida de líneas, sobrecarga de transmisión y aperturas por baja tensión.
+  \item \textbf{Distribución}: \emph{sobrecarga de distribución} y actuación de protecciones de equipos de distribución.
+\end{itemize}
+La causa ``Sobrecarga -- Distribución'' se analiza además por separado (Sección~\ref{sec:sobrecarga}), porque mide directamente si la red de distribución da abasto con la carga.
+
+\subsection{Clima}
+
+Para cada distribuidora se tomó un punto representativo (Santo Domingo para EDESUR, Santo Domingo Este para EDEESTE y Santiago para EDENORTE) y se descargó de Open-Meteo \cite{openmeteo} el clima horario del reanálisis ERA5 \cite{era5}: temperatura, humedad, precipitación, viento y ráfagas. Se obtuvieron 207\,936 horas sin valores faltantes.
+
+\subsection{Infraestructura y área de estudio}
+
+La aplicación de este trabajo se centra en 12 sectores de Santo Domingo Oeste, dentro de la zona de concesión de EDESUR. Para situarlos se descargó de OpenStreetMap \cite{osm} la infraestructura eléctrica mapeada en la zona (Figura~\ref{fig:mapa}). En el recuadro de la figura, OpenStreetMap recoge 714 torres, 25 líneas de transmisión y 14 subestaciones, pero solo 7 postes y ningún transformador de distribución, y las EDE no publican su inventario. \textbf{No existe un registro público de la red de distribución dominicana} con el que contrastar la carga de cada transformador.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\linewidth]{mapa_area_estudio.png}
+  \caption{Área de estudio (12 sectores de Santo Domingo Oeste) e infraestructura eléctrica mapeada en OpenStreetMap. La red de distribución (postes y transformadores) prácticamente no está mapeada. Fuente: elaboración propia; datos \copyright\ colaboradores de OpenStreetMap (ODbL).}
+  \label{fig:mapa}
+\end{figure}
+
+\section{Métodos}
+
+\subsection{Análisis descriptivo}
+
+Se calculó la ENS anual por distribuidora y familia de causa, el porcentaje de horas con al menos 10~MW no servidos, y los perfiles por hora y por mes. Para la sobrecarga de distribución se calcularon la ENS anual y su distribución conjunta mes $\times$ hora en 2021--2026. Se compararon además los días de los dos colapsos del SENI con los días anterior y posterior.
+
+\subsection{Formulación del problema de predicción}
+
+La unidad de análisis es una hora en una distribuidora. La variable objetivo es
+\begin{equation}
+  y_{d,t} = \mathbf{1}\left[\mathrm{PNS}_{d,t} \geq 10\ \mathrm{MW}\right],
+\end{equation}
+donde $\mathrm{PNS}_{d,t}$ es la potencia no servida total de la distribuidora $d$ en la hora $t$. El umbral de 10~MW representa interrupciones del orden de uno o varios circuitos y excluye fluctuaciones menores. Se predice $y_{d,t}$ para todas las horas del día $D$ usando solo la información disponible al cierre del día $D-1$.
+
+\subsection{Variables}
+
+Se construyeron 28 variables:
+\begin{itemize}\setlength\itemsep{0.1em}
+  \item \textbf{Calendario}: hora, día de la semana, mes, fin de semana y festivo nacional.
+  \item \textbf{Historial} (con al menos 24~h de antigüedad): PNS de la misma hora hace 1, 2 y 7 días; media, máximo y horas con apagón del día anterior; ENS del día anterior por familia; medias de 7 y 30 días; frecuencia de apagón en la misma hora en los últimos 7 y 28 días.
+  \item \textbf{Clima}: temperatura, humedad, precipitación, viento, ráfagas, lluvia acumulada y ráfaga máxima en 24~h.
+  \item \textbf{Distribuidora}, como variable categórica.
+\end{itemize}
+
+\subsection{Modelo y validación}
+
+Se usó un clasificador de \emph{gradient boosting} basado en histogramas (\texttt{HistGradient\-Boosting\-Classifier} de scikit-learn \cite{sklearn}, de la familia de LightGBM \cite{lightgbm}): tasa de aprendizaje 0{,}05, hasta 600 árboles, 31 hojas, al menos 80 observaciones por hoja y regularización L2. Se excluyó 2019 del entrenamiento porque corresponde a otro régimen (déficit de generación). La validación es temporal: entrenamiento de julio de 2020 a junio de 2025 (131\,472 horas; tasa de apagón del 23{,}3~\%) y prueba de julio de 2025 a noviembre de 2026 (37\,080 horas; 30{,}3~\%). El umbral de decisión (0{,}35) se fijó maximizando F1 en entrenamiento.
+
+Referencias de comparación: \textbf{climatología} (frecuencia histórica por distribuidora, mes y hora) y \textbf{persistencia} (apagón si lo hubo a la misma hora del día anterior). Se reportan AUC-ROC, AUC-PR, puntaje de Brier \cite{brier}, precisión, exhaustividad y F1. La incertidumbre se estimó con 500 réplicas de \emph{bootstrap} por bloques de días \cite{kunsch}. La importancia de variables se midió por permutación, y una ablación reentrenó el modelo sin clima.
+
+\section{Resultados}
+
+\subsection{Magnitud y evolución de la energía no servida}
+
+La Figura~\ref{fig:serie} y la Tabla~\ref{tab:anual} muestran dos regímenes. En 2019 la ENS fue de 1\,895~GWh, con más del 91~\% de las horas en apagón en cada distribuidora, y el 77~\% se debió al déficit de generación (Tabla~\ref{tab:causas}). A partir de 2020 cae de forma abrupta y entre 2021 y 2026 se mantiene entre 154 y 272~GWh anuales, con predominio del mantenimiento (35--47~\%) y de la distribución (31--45~\%).
+
+La mejora no es estable. Desde 2024 la ENS vuelve a crecer en EDESUR y EDEESTE. En 2026, con datos hasta el 27 de noviembre, EDEESTE tuvo al menos 10~MW sin servir en el 45{,}3~\% de las horas (frente al 17{,}6~\% en 2023), y EDESUR en el 32{,}8~\% (frente al 22{,}4~\%). Es decir, en la zona de EDEESTE falta suministro en casi una de cada dos horas.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\linewidth]{serie_mensual.png}
+  \caption{Energía no servida mensual por distribuidora, enero de 2019 a noviembre de 2026. Fuente: elaboración propia con datos del OC-SENI.}
+  \label{fig:serie}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Energía no servida (GWh) y porcentaje de horas con al menos 10~MW no servidos, por año y distribuidora. 2026 incluye hasta el 27 de noviembre.}
+\label{tab:anual}
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{2}{c}{EDENORTE} & \multicolumn{2}{c}{EDESUR} & \multicolumn{2}{c}{EDEESTE} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Año & GWh & \% horas & GWh & \% horas & GWh & \% horas \\
+\midrule
+2019 & 450{,}6 & 91{,}4 & 546{,}4 & 91{,}4 & 898{,}2 & 93{,}7 \\
+2020 & 125{,}7 & 36{,}6 & 156{,}3 & 35{,}5 & 242{,}3 & 51{,}4 \\
+2021 & 48{,}2 & 14{,}8 & 50{,}3 & 16{,}3 & 108{,}0 & 31{,}9 \\
+2022 & 40{,}9 & 15{,}2 & 71{,}6 & 25{,}3 & 110{,}9 & 32{,}9 \\
+2023 & 40{,}5 & 13{,}8 & 61{,}8 & 22{,}4 & 51{,}9 & 17{,}6 \\
+2024 & 48{,}7 & 16{,}9 & 79{,}2 & 27{,}6 & 92{,}2 & 29{,}6 \\
+2025 & 37{,}4 & 14{,}0 & 91{,}4 & 32{,}1 & 126{,}8 & 28{,}9 \\
+2026 & 47{,}0 & 18{,}0 & 90{,}2 & 32{,}8 & 134{,}8 & 45{,}3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Energía no servida por familia de causa (\% del total anual).}
+\label{tab:causas}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Familia & 2019 & 2020 & 2021 & 2022 & 2023 & 2024 & 2025 & 2026 \\
+\midrule
+Mantenimiento & 14{,}5 & 33{,}4 & 47{,}4 & 44{,}0 & 40{,}9 & 35{,}1 & 43{,}9 & 47{,}0 \\
+Generación    & 77{,}1 & 44{,}8 & 6{,}1 & 8{,}2 & 2{,}5 & 8{,}2 & 13{,}8 & 6{,}1 \\
+Transmisión   & 3{,}1 & 4{,}2 & 14{,}8 & 12{,}7 & 14{,}8 & 12{,}3 & 8{,}0 & 12{,}6 \\
+Distribución  & 5{,}3 & 17{,}6 & 31{,}7 & 35{,}1 & 41{,}8 & 44{,}5 & 34{,}3 & 34{,}2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+El perfil horario (Figura~\ref{fig:horario}) es mínimo de madrugada (17--28~\%) y máximo entre las 9:00 y las 17:00 (hasta 60~\% en EDESUR y EDEESTE), coherente con la ejecución diurna del mantenimiento. EDEESTE mantiene además valores altos en la noche. La Figura~\ref{fig:mesh} muestra la interacción mes $\times$ hora en EDESUR.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.82\linewidth]{perfil_horario.png}
+  \caption{Porcentaje de horas con al menos 10~MW no servidos según la hora del día (2019--2026).}
+  \label{fig:horario}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.82\linewidth]{mapa_mes_hora_edesur.png}
+  \caption{EDESUR: porcentaje de horas con apagón por mes y hora del día (2019--2026).}
+  \label{fig:mesh}
+\end{figure}
+
+\subsection{La red de distribución al límite: sobrecarga}
+\label{sec:sobrecarga}
+
+La causa ``Sobrecarga -- Distribución'' significa que un circuito o transformador de distribución se desconecta, o se desconecta para protegerlo, porque la carga supera su capacidad. Entre 2021 y 2022 fue casi inexistente (0{,}05 y 0{,}31~GWh). En 2023 subió a 1{,}5~GWh, en 2024 a 10{,}4~GWh (unas 200 veces el valor de 2021), y se mantuvo en 5{,}0~GWh en 2025 y 3{,}2~GWh en 2026 (Figura~\ref{fig:sobrecarga}). En 2024 representó el 4{,}7~\% de toda la ENS: no es la causa principal en volumen, pero es la que más creció.
+
+Su firma temporal es muy marcada. Entre 2021 y 2026 se registró en 467 días; el \textbf{95~\%} de su energía se concentra entre mayo y octubre, los meses de más calor, y el \textbf{78~\%} entre las 19:00 y la 01:00, cuando la población vuelve a casa y enciende aires acondicionados, neveras y cocinas. El patrón no coincide con el del mantenimiento, que es diurno, sino con la punta de \emph{demanda residencial}. Desde 2021, toda la sobrecarga registrada está en EDESUR y EDEESTE, las distribuidoras del Gran Santo Domingo; EDENORTE no registra ninguna, lo que puede deberse a otra forma de clasificar las causas.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\linewidth]{sobrecarga_distribucion.png}
+  \caption{Izquierda: energía no servida por sobrecarga de distribución, por año y distribuidora. Derecha: distribución mes $\times$ hora de esa energía en 2021--2026.}
+  \label{fig:sobrecarga}
+\end{figure}
+
+\subsection{Los colapsos del sistema y los límites del dato oficial}
+
+El 11 de noviembre de 2025 el SENI sufrió un apagón general \cite{ieuasd2025}. En el reporte de PNS ese día solo suma 1{,}3~GWh, con un máximo de 160~MW en una hora (Tabla~\ref{tab:eventos}). Con una demanda nacional del orden de 3\,000~MW o más, un colapso de pocas horas debería sumar del orden de 10~GWh o más, es decir, varias veces lo registrado. El colapso del 23 de febrero de 2026 sí aparece, pero de forma parcial (816~MW de pico). La conclusión es directa: \textbf{la PNS que reportan las distribuidoras no mide los colapsos sistémicos} y subestima lo que realmente vive el usuario en esos días. Cualquier estadística oficial basada solo en la PNS subestima la falta de suministro.
+
+\begin{table}[H]
+\centering
+\small
+\caption{PNS registrada en torno a los dos colapsos del SENI (suma de las tres distribuidoras).}
+\label{tab:eventos}
+\begin{tabular}{lrrr}
+\toprule
+Fecha & ENS (GWh) & PNS máxima (MW) & Horas con $\geq$10~MW \\
+\midrule
+10-nov-2025 & 0{,}2 & 24 & 6 \\
+\textbf{11-nov-2025 (colapso)} & \textbf{1{,}3} & \textbf{160} & \textbf{18} \\
+12-nov-2025 & 0{,}2 & 56 & 9 \\
+22-feb-2026 & 0{,}2 & 34 & 6 \\
+\textbf{23-feb-2026 (colapso)} & \textbf{5{,}3} & \textbf{816} & \textbf{21} \\
+24-feb-2026 & 0{,}6 & 202 & 15 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Desempeño predictivo}
+
+El modelo supera a ambas referencias en todas las métricas (Tabla~\ref{tab:comp}). Frente a la climatología, la mejora en AUC-ROC es de $+0{,}059$ (IC~95~\%: $+0{,}052$ a $+0{,}067$), en AUC-PR de $+0{,}129$ ($+0{,}111$ a $+0{,}147$) y la reducción del Brier de $-0{,}026$ ($-0{,}029$ a $-0{,}023$). Ningún intervalo incluye el cero. Por distribuidora, el AUC-ROC es 0{,}827 en EDENORTE, 0{,}829 en EDESUR y 0{,}782 en EDEESTE, la más inestable y la más difícil de predecir.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Desempeño en el periodo de prueba (julio de 2025 a noviembre de 2026). Entre corchetes, IC~95~\% por \emph{bootstrap} por bloques de días.}
+\label{tab:comp}
+\begin{tabular}{lcccccc}
+\toprule
+Método & AUC-ROC & AUC-PR & Brier & Precisión & Exhaust. & F1 \\
+\midrule
+\textbf{Modelo} & \textbf{0{,}829} & \textbf{0{,}670} & \textbf{0{,}150} & \textbf{0{,}610} & 0{,}684 & \textbf{0{,}645} \\
+ & {\scriptsize[0{,}821; 0{,}837]} & & {\scriptsize[0{,}145; 0{,}154]} & & & \\
+Climatología & 0{,}770 & 0{,}542 & 0{,}175 & 0{,}522 & \textbf{0{,}700} & 0{,}598 \\
+ & {\scriptsize[0{,}759; 0{,}780]} & & {\scriptsize[0{,}171; 0{,}180]} & & & \\
+Persistencia & 0{,}663 & 0{,}424 & 0{,}285 & 0{,}530 & 0{,}530 & 0{,}530 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Las probabilidades están bien calibradas (Figura~\ref{fig:cal}), con una ligera subestimación en el tramo bajo (4{,}8~\% predicho frente a 6{,}1~\% observado), coherente con el aumento de la tasa de apagones entre entrenamiento (23{,}3~\%) y prueba (30{,}3~\%): el sistema empeoró más rápido de lo que el pasado permitía anticipar.
+
+La variable más informativa es la frecuencia de apagón en la misma hora durante los últimos 28 días (caída de 0{,}083 en AUC-ROC al permutarla), seguida del día de la semana (0{,}032) y la hora (0{,}011). Sin las variables de clima el modelo obtiene un AUC-ROC de 0{,}826, prácticamente igual. \textbf{Los apagones no se explican por el tiempo atmosférico; se repiten porque responden a decisiones operativas recurrentes.}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.45\linewidth]{calibracion.png}
+  \hfill
+  \includegraphics[width=0.53\linewidth]{importancia.png}
+  \caption{Izquierda: calibración en el periodo de prueba. Derecha: importancia de las 12 variables principales (caída del AUC-ROC al permutarlas; barras = desviación estándar en 5 repeticiones).}
+  \label{fig:cal}
+\end{figure}
+
+\section{Discusión}
+
+\subsection{Una red de distribución diseñada para otra ciudad}
+
+Los transformadores de distribución se dimensionan con una demanda estimada por vivienda y un factor de simultaneidad. Un transformador calculado para una calle de casas unifamiliares de consumo moderado queda subdimensionado cuando esas casas se sustituyen por edificios de apartamentos o se les añaden pisos, cuando cada unidad instala uno o varios aires acondicionados, y cuando aparecen en la misma red colmados, salones, talleres o pequeñas fábricas con neveras comerciales y motores. La carga por solar (por parcela) puede multiplicarse varias veces sin que cambie el transformador que la alimenta.
+
+Un transformador sobrecargado no falla de inmediato: envejece. Según la guía IEEE C57.91 \cite{ieeec5791} (equivalente a IEC~60076-7 \cite{iec600767}), el factor de aceleración del envejecimiento del aislamiento es
+\begin{equation}
+  F_{AA} = \exp\!\left(\frac{15\,000}{383} - \frac{15\,000}{\theta_H + 273}\right),
+\end{equation}
+donde $\theta_H$ es la temperatura del punto más caliente del devanado en $^\circ$C. A 110~$^\circ$C, $F_{AA}=1$; a 120~$^\circ$C, $F_{AA}\approx 2{,}7$; a 130~$^\circ$C, $F_{AA}\approx 7$. Es decir, un transformador que opera noche tras noche por encima de su capacidad en un ambiente de 30~$^\circ$C pierde años de vida útil en unos pocos veranos. Luego vienen la quema, el reemplazo de emergencia y, mientras tanto, la falta de luz para todo el sector. La escasez de transformadores de repuesto en las EDE \cite{transformadores2024} empeora el problema.
+
+Los datos de la Sección~\ref{sec:sobrecarga} son coherentes con este mecanismo: la sobrecarga es nocturna, estacional, concentrada en el Gran Santo Domingo y creciente. La propia EDESUR ha atribuido interrupciones en Santo Domingo Oeste, Los Alcarrizos y el Distrito Nacional a sobrecargas de transformadores y líneas \cite{edesursdo}. Con los datos públicos no se puede probar la hipótesis \emph{a nivel de transformador}, porque ni el inventario de la red ni la carga por circuito son públicos. Comprobarla requiere cruzar permisos de construcción, catastro y mediciones de carga por transformador, información que solo tienen las EDE y los ayuntamientos.
+
+\subsection{Crecimiento de la demanda sin crecimiento equivalente de la red}
+
+La demanda máxima del SENI superó los 4\,100~MW en 2026 \cite{elcaribe2026}, con unos 11 millones de habitantes \cite{one2026}: aproximadamente 0{,}38~kW de punta por persona. El Gobierno ha anunciado nuevas plantas, licitaciones de renovables con almacenamiento y la compra de miles de transformadores de distribución \cite{transformadores2024}. Pero la generación por sí sola no resuelve el problema: la Tabla~\ref{tab:causas} muestra que desde 2021 más del 80~\% de la ENS se origina en mantenimiento, transmisión y distribución. El cuello de botella no es solo producir energía, sino \emph{llevarla} hasta la vivienda, la escuela y el hospital.
+
+\subsection{Consecuencias}
+
+Con EDEESTE en apagón en casi la mitad de las horas de 2026 y EDESUR en un tercio, las consecuencias de la Sección~2 no son hipotéticas. Los hospitales cargan con un sobrecosto permanente en combustible y equipos de respaldo. Las escuelas y universidades pierden horas de clase, sobre todo las que usan proyectores, laboratorios y plataformas digitales. Las empresas pagan dos veces la energía, una a la red y otra al generador o al inversor, y los inversores en tecnología, centros de datos o manufactura avanzada descuentan esa inestabilidad al decidir dónde instalarse. Un país que quiere atraer infraestructura digital no puede permitirse que su dato oficial de falta de suministro ni siquiera registre un apagón general.
+
+\subsection{Qué aporta y qué no aporta el modelo}
+
+El modelo es útil para anticipar las horas de mayor riesgo y para que hospitales, escuelas y negocios planifiquen su respaldo. Pero su principal hallazgo es incómodo: si los apagones son tan predecibles a partir de su propio historial, gran parte de la incertidumbre del usuario la crea la falta de información, no la naturaleza del problema. Publicar a tiempo y cumplir los programas de mantenimiento reduciría esa incertidumbre sin necesidad de modelos.
+
+\section{Propuestas}
+
+A partir de los resultados se proponen medidas concretas, ordenadas de la más barata a la más costosa:
+\begin{enumerate}\setlength\itemsep{0.25em}
+  \item \textbf{Datos abiertos por circuito.} Publicar la PNS y las interrupciones por circuito y sector, y registrar en la PNS los colapsos sistémicos. Sin ese dato no se puede evaluar ninguna política.
+  \item \textbf{Programas de mantenimiento publicados con 48~horas de antelación} y cumplidos, en formato abierto. Es la medida de mayor impacto y menor costo según los resultados del modelo.
+  \item \textbf{Circuitos críticos protegidos.} Hospitales, centros de diagnóstico, escuelas en horario lectivo y bombeo de agua deben tener prioridad de servicio con independencia de la cobranza del circuito.
+  \item \textbf{Estudio de carga obligatorio en los permisos de construcción.} Todo proyecto que cambie el uso del suelo (de casa a apartamentos, o de vivienda a comercio) debe incluir el refuerzo o el transformador dedicado que requiere, coordinado entre ayuntamientos y EDE.
+  \item \textbf{Monitoreo de transformadores.} Medidores inteligentes (AMI) o sensores de carga y temperatura en los transformadores con más quejas, para sustituirlos antes de que se quemen y no después.
+  \item \textbf{Respaldo solar con baterías en hospitales y escuelas públicas}, aprovechando la medición neta existente, para que el servicio esencial no dependa de la red ni del diésel.
+  \item \textbf{Reducción de pérdidas} con regularización de conexiones y medición. Cada punto de pérdidas recuperado libera recursos públicos que hoy se destinan a subsidiar la ineficiencia.
+\end{enumerate}
+
+\section{Problemas de gestión de las distribuidoras}
+
+Los apagones son solo una parte del problema. La continuidad del servicio también depende de que las distribuidoras planifiquen su red y de que cobren de forma que el usuario entienda y acepte. En ambos frentes hay fallas que este trabajo no mide directamente, pero que se pueden documentar con fuentes públicas.
+
+\subsection{Facturación: el mismo consumo, montos muy distintos}
+
+La tarifa residencial BTS-1 cobra por bloques: 0--200, 201--300 y 301--700~kWh, cada uno a un precio mayor. Pero \textbf{desde 701~kWh se cobra \emph{todo} el consumo al precio del último bloque}, no solo el excedente \cite{elcaribetarifa}. Con la tarifa de EDESUR vigente en julio--septiembre de 2026 (resolución SIE-079-2026-TF), esto produce saltos que el usuario percibe como arbitrarios (Tabla~\ref{tab:factura}):
+
+\begin{table}[H]
+\centering
+\small
+\caption{Montos de la BTS-1 de EDESUR (energía más cargo fijo) en tres situaciones con el mismo consumo diario. Cálculo propio con la tarifa SIE-079-2026-TF.}
+\label{tab:factura}
+\begin{tabular}{p{7.2cm}rr}
+\toprule
+Situación & Consumo & Monto (RD\$) \\
+\midrule
+Consumo de 700~kWh & 700 kWh & 7\,353,59 \\
+Un kWh más & 701 kWh & 9\,304,68 \\
+\midrule
+21~kWh/día, ciclo de 30 días & 630 kWh & 6\,451,29 \\
+21~kWh/día, ciclo de 35 días & 735 kWh & 9\,749,74 \\
+\quad mismo consumo prorrateado a 35 días & & 7\,526,51 \\
+\midrule
+650~kWh/mes leídos cada mes (2 meses) & 1\,300 kWh & 13\,418,18 \\
+Lectura estimada de 400 + lectura real acumulada de 900 & 1\,300 kWh & 15\,396,18 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Un solo kWh adicional encarece la factura en casi RD\$2\,000. Un ciclo de facturación de 35 días en lugar de 30, con exactamente el mismo consumo diario, cuesta unos RD\$2\,200 más que su prorrateo. Una lectura estimada baja seguida de una lectura real acumulada empuja el consumo al bloque más caro y cuesta casi RD\$2\,000 más en dos meses. A esto se suman los errores de lectura, los medidores defectuosos y las conexiones ajenas a la acometida del cliente, que el usuario no puede verificar.
+
+Las reclamaciones ante Protecom pasaron de 36\,262 en 2018 a 90\,591 en 2025, un aumento del 150~\%, y la facturación alta es el motivo principal: el 85{,}6~\% de los casos del primer semestre de 2026, con EDEESTE (43{,}9~\%) y EDESUR (37{,}9~\%) a la cabeza \cite{protecom2026}. Una factura que el cliente no entiende ni puede comprobar destruye la disposición a pagar. Las pérdidas de las EDE, que superan el 40~\% \cite{perdidas2025}, no se explican solo por el fraude: también por un sistema comercial que no se gana la confianza del usuario. \textbf{Un cobro exacto, explicado y verificable es una condición para reducir las pérdidas, no una concesión al cliente.}
+
+\subsection{Planificación de la red sin registro de la carga nueva}
+
+Las EDE amplían o sustituyen transformadores cuando se queman o cuando el sector ya no tiene servicio, pero no existe un registro público de \emph{por qué} creció la carga: si la casa se convirtió en apartamentos, si se instalaron colmados, farmacias o talleres, o si aparecieron conexiones irregulares. Sin ese dato no se puede planificar por tipo de crecimiento, ni exigir al nuevo edificio o negocio que asuma el refuerzo que su carga requiere, ni distinguir una sobrecarga por crecimiento legítimo de una por pérdidas no técnicas. Tampoco se publica el balance de energía por transformador (energía entregada frente a energía facturada a sus clientes), que es la herramienta básica para localizar las pérdidas \cite{edesurperdidas}. Un análisis del Instituto de Energía de la UASD estima pérdidas no técnicas gestionables del 11~\% en EDENORTE, del 17~\% en EDESUR y del 38{,}2~\% en EDEESTE \cite{uasdperdidas}, pero advierte que normalmente solo se publica la pérdida total.
+
+\subsection{Herramientas propuestas}
+
+Como complemento de este trabajo, el Geoportal Eléctrico RD incluye tres módulos orientados a estos problemas. \textbf{Se probaron con datos simulados}, porque las distribuidoras no publican su red ni sus mediciones:
+\begin{enumerate}\setlength\itemsep{0.2em}
+  \item \textbf{Saturación de transformadores y zonas de alto consumo}: carga pico frente a capacidad por transformador y por sector, con la proyección de los días que faltan para superar el 90~\%.
+  \item \textbf{Registro de ampliaciones}: un formulario que documenta el motivo de cada ampliación (apartamentos, colmados, farmacias, microempresas, conexiones irregulares, avería) y la carga nueva, para planificar la red por tipo de crecimiento.
+  \item \textbf{Verificador de facturas}: compara la factura con la tarifa oficial y con el consumo esperado según los aparatos del hogar, detecta el salto de los 701~kWh, los ciclos largos y los cobros acumulados, y genera el texto del reclamo. Es anónimo.
+\end{enumerate}
+
+\section{Limitaciones}
+
+\begin{itemize}\setlength\itemsep{0.15em}
+  \item \textbf{Escala espacial.} La PNS está agregada por distribuidora. El modelo predice si en algún lugar de la zona faltarán al menos 10~MW, no el corte de un sector concreto.
+  \item \textbf{Calidad del dato.} La PNS la reportan las propias distribuidoras y no se puede verificar de forma independiente. No registra bien los colapsos sistémicos (Tabla~\ref{tab:eventos}), y EDENORTE no registra ninguna sobrecarga desde 2021, lo que sugiere criterios de clasificación distintos entre las EDE.
+  \item \textbf{Hipótesis de densificación.} El mecanismo de transformadores subdimensionados por densificación urbana es coherente con la firma temporal de la sobrecarga y con las declaraciones de EDESUR, pero no está demostrado a nivel de transformador: no hay datos públicos de carga ni de inventario de la red.
+  \item \textbf{Impactos sociales.} Los efectos en salud y educación se apoyan en literatura internacional y en reportes de prensa, porque no existen estadísticas oficiales dominicanas de horas de clase o de servicios de salud perdidos por apagones.
+  \item \textbf{Umbral fijo.} El umbral de 10~MW es una decisión del autor.
+  \item \textbf{Clima.} Se entrenó con clima observado y se opera con pronóstico. El efecto es menor porque el modelo sin clima rinde igual.
+  \item \textbf{Cambio de régimen.} La tasa de apagones creció en el periodo de prueba. El modelo debe reentrenarse con regularidad.
+\end{itemize}
+
+\section{Conclusiones}
+
+Con 2\,889 días de datos horarios oficiales, este trabajo muestra que la República Dominicana salió del régimen de déficit de generación de 2019, pero que la falta de suministro vuelve a crecer desde 2024 y que su origen está hoy en la cadena de transmisión y distribución. La sobrecarga de la red de distribución creció unas 200 veces entre 2021 y 2024, con una firma nocturna y estival típica de transformadores saturados por la carga residencial de una ciudad que se densificó sobre una red pensada para otra. La métrica oficial no registra bien los colapsos del sistema. Los apagones son predecibles con un día de antelación (AUC-ROC 0{,}829), y esa misma predictibilidad indica que buena parte del daño se podría evitar con información y planificación. Sin un suministro continuo, la salud, la educación y la inversión tecnológica del país seguirán pagando el costo.
+
+\section*{Disponibilidad de datos y código}
+
+El código de descarga, tabulación, entrenamiento, evaluación y figuras forma parte del proyecto Geoportar del autor (Geoportal Eléctrico RD). Los datos de origen son públicos: OC-SENI (Potencia No Servida), Open-Meteo (ERA5) y OpenStreetMap. Todas las cifras se pueden regenerar con \texttt{etl/oc\_potencia\_no\_servida.py}, \texttt{etl/clima\_open\_meteo.py}, \texttt{etl/tabular\_apagones.py}, \texttt{etl/figuras\_articulo.py}, \texttt{ml/entrenar\_apagones.py} y \texttt{ml/analisis\_apagones.py}.
+
+\section*{Licencia}
+
+Copyright \copyright\ 2026, Elvin Coronado Reyes. Todos los derechos reservados.
+
+La redistribución y el uso de este documento, de sus datos derivados y del código asociado, con o sin modificaciones, están permitidos siempre que se cumplan las siguientes condiciones (licencia BSD de 2 cláusulas o licencia FreeBSD, \emph{BSD-2-Clause}):
+\begin{enumerate}\setlength\itemsep{0.1em}
+  \item Las redistribuciones deben conservar el aviso de copyright anterior, esta lista de condiciones y la siguiente exención de responsabilidad.
+  \item Las redistribuciones en otra forma deben reproducir el aviso de copyright anterior, esta lista de condiciones y la siguiente exención de responsabilidad en la documentación u otros materiales que se entreguen con ellas.
+\end{enumerate}
+{\small ESTE MATERIAL SE PROPORCIONA ``TAL CUAL'', SIN GARANTÍAS DE NINGÚN TIPO, EXPRESAS O IMPLÍCITAS. EN NINGÚN CASO EL TITULAR DEL COPYRIGHT O SUS COLABORADORES SERÁN RESPONSABLES DE DAÑOS DE CUALQUIER TIPO DERIVADOS DE SU USO.}
+
+Los datos de OpenStreetMap usados en la Figura~\ref{fig:mapa} se rigen por su propia licencia (ODbL).
+
+\begin{thebibliography}{99}
+\setlength\itemsep{0.15em}
+\small
+\bibitem{ocpns} Organismo Coordinador del SENI (OC-SENI). \emph{Reporte de Potencia No Servida}. \url{https://www.oc.do/Servicios/Reporte/PotenciaNoServida}. Consultado el 29 de noviembre de 2026.
+\bibitem{sie2026} Superintendencia de Electricidad (SIE). \emph{Indicadores de calidad de las distribuidoras, abril 2026}. \url{https://sie.gob.do/indicadores-calidad-distribuidoras-abril-2026/}.
+\bibitem{ieuasd2025} Instituto de Energía de la UASD (IEUASD). \emph{Resumen ejecutivo sobre el evento del SENI del 11 de noviembre de 2025}. \url{https://uasd.edu.do/wp-content/uploads/Resumen-Ejecutivo-IEUASD-Sobre-Evento-SENI-11-de-noviembre-2025-unificado.pdf}.
+\bibitem{ieuasd2026} Instituto de Energía de la UASD (IEUASD). \emph{Informe suplementario: black out 23/02/2026}. \url{https://uasd.edu.do/wp-content/uploads/Informe-Suplementario-Black-Out-23022026-IEUASD-version-Final.pdf}.
+\bibitem{perdidas2025} Infobae (8 de febrero de 2026). El sector eléctrico dominicano registra pérdidas del 42,9~\% en energía adquirida. \url{https://www.infobae.com/republica-dominicana/2026/02/08/el-sector-electrico-dominicano-registra-perdidas-del-429-en-energia-adquirida/}.
+\bibitem{mercado2026} Revista Mercado (2026). Las EDE pierden 44,1~\% de la energía que compran: cuánto cuesta al Estado. \url{https://revistamercado.do/market-brief/finanzas/perdidas-energia-ede-republica-dominicana-costo-estado/}.
+\bibitem{mem2026} Ministerio de Energía y Minas (2026). La demanda eléctrica máxima alcanza niveles históricos de 4\,077,97~MW. \url{https://mem.gob.do/la-demanda-electrica-maxima-alcanza-niveles-historicos-de-4077-97-mw/}.
+\bibitem{elcaribe2026} El Caribe (julio de 2026). El SENI rompe récord al registrar una demanda de 4\,166,52~MW. \url{https://www.elcaribe.com.do/panorama/dinero/el-seni-rompe-record-al-registrar-una-demanda-de-4166-52-mw/}.
+\bibitem{censo2022} Oficina Nacional de Estadística (ONE). \emph{X Censo Nacional de Población y Vivienda 2022}. \url{https://www.one.gob.do}.
+\bibitem{one2026} Oficina Nacional de Estadística (ONE) (2026). \emph{Estimaciones y proyecciones nacionales de población 1950--2100}. \url{https://www.one.gob.do/noticias/2026/proyecciones-de-la-one-republica-dominicana-entra-en-nueva-etapa-de-transicion-demografica-con-mayor-esperanza-de-vida-y-fecundidad-moderada/}.
+\bibitem{nmas2025} N+ (11 de noviembre de 2025). Apagón masivo deja sin luz a República Dominicana: falla eléctrica paraliza hospitales y bancos. \url{https://www.nmas.com.mx/internacional/apagon-masivo-deja-sin-luz-a-republica-dominicana-falla-electrica-paraliza-hospitales-y-bancos/}.
+\bibitem{anderson2012} Anderson, G. B., y Bell, M. L. (2012). Lights out: impact of the August 2003 power outage on mortality in New York, NY. \emph{Epidemiology}, 23(2), 189--193.
+\bibitem{klinger2014} Klinger, C., Landeg, O., y Murray, V. (2014). Power outages, extreme events and health: a systematic review of the literature from 2011--2012. \emph{PLOS Currents Disasters}, 6.
+\bibitem{who2023} WHO, World Bank, IRENA y SEforALL (2023). \emph{Energizing health: accelerating electricity access in health-care facilities}. Ginebra: Organización Mundial de la Salud.
+\bibitem{juanbosch} El Nuevo Diario. Apagones obligan a escuelas de Ciudad Juan Bosch a despachar temprano por intenso calor. \url{https://elnuevodiario.com.do/apagones-obligan-a-escuelas-de-ciudad-juan-bosch-despachar-temprano-por-intenso-calor/}.
+\bibitem{urena2024} En Segundos (27 de septiembre de 2024). Calor extremo por apagones en las escuelas de La Ureña. \url{https://ensegundos.do/2024/09/27/calor-extremo-por-apagones-en-las-escuelas-de-la-urena}.
+\bibitem{diariolibre2026b} Diario Libre (26 de febrero de 2026). Amas de casa denuncian daños causados por el apagón del lunes. \url{https://diariolibre.com/actualidad/ciudad/2026/02/26/amas-de-casa-denuncian-danos-causados-por-el-apagon-del-lunes/3449038}.
+\bibitem{wbes2010} World Bank. \emph{Enterprise Surveys: Dominican Republic 2010}, variable c30a (electricidad como obstáculo). Microdata Library. \url{https://microdata.worldbank.org/catalog/866}.
+\bibitem{nrel2020} National Renewable Energy Laboratory (2020). NREL/TP-7A40-77611. \url{https://www.nrel.gov/docs/fy20osti/77611.pdf}.
+\bibitem{allcott2016} Allcott, H., Collard-Wexler, A., y O'Connell, S. D. (2016). How do electricity shortages affect industry? Evidence from India. \emph{American Economic Review}, 106(3), 587--624.
+\bibitem{fishervanden2015} Fisher-Vanden, K., Mansur, E. T., y Wang, Q. (2015). Electricity shortages and firm productivity: evidence from China's industrial firms. \emph{Journal of Development Economics}, 114, 172--188.
+\bibitem{hallegatte2019} Hallegatte, S., Rentschler, J., y Rozenberg, J. (2019). \emph{Lifelines: The Resilient Infrastructure Opportunity}. Washington, DC: Banco Mundial.
+\bibitem{uptime} Uptime Institute. \emph{Tier Standard: Topology}. \url{https://uptimeinstitute.com/tiers}.
+\bibitem{google2026} Diario Libre (20 de febrero de 2026). Google construirá en RD su primer puerto digital en Latinoamérica. \url{https://diariolibre.com/economia/negocios/2026/02/20/google-construira-en-rd-su-primer-puerto-digital-en-latam/3442903}.
+\bibitem{circuitos2012} En Segundos (30 de noviembre de 2012). Fallas afectan suministro eléctrico: Edesur, 500 mil clientes se quedan sin luz. \url{https://ensegundos.do/2012/11/30/fallas-afectan-suministro-electrico-edesur-500mil-clientes-se-quedan-sin-luz}.
+\bibitem{osm} Colaboradores de OpenStreetMap. Datos extraídos mediante la API Overpass, noviembre de 2026. Licencia ODbL. \url{https://www.openstreetmap.org}.
+\bibitem{ieeec5791} IEEE (2011). \emph{IEEE Std C57.91-2011: Guide for Loading Mineral-Oil-Immersed Transformers and Step-Voltage Regulators}.
+\bibitem{iec600767} IEC (2018). \emph{IEC 60076-7:2018. Power transformers -- Part 7: Loading guide for mineral-oil-immersed power transformers}.
+\bibitem{transformadores2024} Acento. Transformadores reparados son una solución de emergencia. \url{https://acento.com.do/economia/transformadores-reparados-son-una-solucion-de-emergencia-9383432.html}.
+\bibitem{edesursdo} Presidencia de la República. Edesur instalará transformador de potencia para mejorar el servicio en Santo Domingo Oeste, Los Alcarrizos y DN. \url{https://presidencia.gob.do/noticias/edesur-instalara-transformador-de-potencia-para-mejorar-el-servicio-en-santo-domingo-oeste}.
+\bibitem{elcaribetarifa} El Caribe (15 de septiembre de 2026). Cuánto pagas cada kWh: así cambia tu factura eléctrica. \url{https://www.elcaribe.com.do/panorama/dinero/cuanto-paga-kwh-factura-electrica-rd/}.
+\bibitem{protecom2026} Revista Mercado (2026). Golpe al bolsillo en RD: alta facturación genera lluvia de quejas y Edeeste lidera los reclamos. \url{https://revistamercado.do/money-invest/daily-news/golpe-al-bolsillo-en-rd-alta-facturacion-genera-lluvia-de-quejas-y-edeeste-lidera-los-reclamos/}.
+\bibitem{edesurperdidas} EDE (2022). \emph{Plan integral de reducción de pérdidas en las EDE 2022--2028}. \url{https://www.edesur.com.do/media/qpimhcf3/plan-integral-de-reduccio-n-de-pe-rdidas-v-03-11012022.pdf}.
+\bibitem{uasdperdidas} Instituto de Energía de la UASD. \emph{Comentarios al análisis de pérdidas de las EDE}. \url{https://uasd.edu.do/wp-content/uploads/Comentarios-analisis-perdidas-EDEs-Final.pdf}.
+\bibitem{openmeteo} Zippenfenig, P. (2023). \emph{Open-Meteo.com Weather API}. Zenodo. \url{https://open-meteo.com}.
+\bibitem{era5} Hersbach, H., et al. (2020). The ERA5 global reanalysis. \emph{Quarterly Journal of the Royal Meteorological Society}, 146(730), 1999--2049.
+\bibitem{sklearn} Pedregosa, F., et al. (2011). Scikit-learn: Machine learning in Python. \emph{Journal of Machine Learning Research}, 12, 2825--2830.
+\bibitem{lightgbm} Ke, G., et al. (2017). LightGBM: A highly efficient gradient boosting decision tree. \emph{Advances in Neural Information Processing Systems}, 30.
+\bibitem{brier} Brier, G. W. (1950). Verification of forecasts expressed in terms of probability. \emph{Monthly Weather Review}, 78(1), 1--3.
+\bibitem{kunsch} Künsch, H. R. (1989). The jackknife and the bootstrap for general stationary observations. \emph{The Annals of Statistics}, 17(3), 1217--1241.
+\end{thebibliography}
+
+\end{document}

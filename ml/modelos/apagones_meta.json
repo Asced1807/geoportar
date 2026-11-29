@@ -1,0 +1,101 @@
+{
+  "entrenado": "2026-11-29T01:26:16",
+  "fuente_datos": "Organismo Coordinador del SENI (Potencia No Servida, horaria) + Open-Meteo (ERA5)",
+  "umbral_mw": 10.0,
+  "umbral_decision": 0.35,
+  "features": [
+    "hora",
+    "dia_semana",
+    "mes",
+    "es_finde",
+    "es_festivo",
+    "dist_cod",
+    "mw_lag24",
+    "mw_lag48",
+    "mw_lag168",
+    "mw_media_ayer",
+    "mw_max_ayer",
+    "horas_apagon_ayer",
+    "mw_media_7d",
+    "frac_apagon_7d",
+    "frac_apagon_misma_hora_7d",
+    "frac_apagon_misma_hora_28d",
+    "gen_mwh_ayer",
+    "mant_mwh_ayer",
+    "trans_mwh_ayer",
+    "dist_mwh_ayer",
+    "mw_media_30d",
+    "temperatura",
+    "humedad",
+    "lluvia_mm",
+    "viento_kmh",
+    "rafagas_kmh",
+    "lluvia_24h",
+    "rafaga_max_24h"
+  ],
+  "train": {
+    "desde": "2020-07-01 00:00:00",
+    "hasta": "2025-06-30 23:00:00",
+    "horas": 131472,
+    "tasa_apagon": 0.2329
+  },
+  "test": {
+    "desde": "2025-07-01 00:00:00",
+    "hasta": "2026-11-27 23:00:00",
+    "horas": 37080,
+    "tasa_apagon": 0.3034
+  },
+  "iteraciones": 600,
+  "metricas_test": {
+    "modelo": {
+      "auc_roc": 0.8289,
+      "auc_pr": 0.6704,
+      "brier": 0.1497,
+      "precision": 0.6097,
+      "recall": 0.6841,
+      "f1": 0.6448
+    },
+    "climatologia": {
+      "auc_roc": 0.77,
+      "auc_pr": 0.5415,
+      "brier": 0.1754,
+      "precision": 0.5222,
+      "recall": 0.6999,
+      "f1": 0.5981
+    },
+    "persistencia": {
+      "auc_roc": 0.6628,
+      "auc_pr": 0.4237,
+      "brier": 0.2849,
+      "precision": 0.5304,
+      "recall": 0.5299,
+      "f1": 0.5302
+    }
+  },
+  "metricas_test_por_distribuidora": {
+    "EDENORTE": {
+      "auc_roc": 0.8269,
+      "auc_pr": 0.5185,
+      "brier": 0.108,
+      "precision": 0.5105,
+      "recall": 0.5144,
+      "f1": 0.5124
+    },
+    "EDESUR": {
+      "auc_roc": 0.8292,
+      "auc_pr": 0.714,
+      "brier": 0.1547,
+      "precision": 0.6647,
+      "recall": 0.6944,
+      "f1": 0.6792
+    },
+    "EDEESTE": {
+      "auc_roc": 0.7823,
+      "auc_pr": 0.6827,
+      "brier": 0.1864,
+      "precision": 0.6038,
+      "recall": 0.7474,
+      "f1": 0.6679
+    }
+  }
+}
