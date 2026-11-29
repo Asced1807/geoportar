@@ -1,5 +1,7 @@
 # Geoportar
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24663131.svg)](https://doi.org/10.5281/zenodo.24663131)
+
 Geoportal eléctrico de la República Dominicana. Lo hice para estudiar los apagones con datos reales y para tener una herramienta que ayude a que no se vaya la luz: ver qué transformadores están al límite, por qué se amplía la red, dónde se pierde la energía y si la factura que llega es justa.
 
 Empezó en 2024 como un formulario de apagones para Santo Domingo Oeste y lo fui convirtiendo en esto.
@@ -56,7 +58,11 @@ También queda la versión vieja en Streamlit: `python run_app.py`.
 
 ## Artículo
 
-Con estos datos escribí el artículo *Apagones en la República Dominicana: evidencia horaria 2019–2026, sobrecarga de la red de distribución y predicción con un día de antelación*. El PDF está en [`docs/articulo/`](docs/articulo/Prediccion_apagones_RD_Coronado_2026.pdf) y el código LaTeX al lado.
+Con estos datos escribí el artículo *Apagones en la República Dominicana: evidencia horaria 2019–2026, sobrecarga de la red de distribución y predicción con un día de antelación*. Autor: Elvin Coronado Reyes · ORCID [0009-0006-4396-5728](https://orcid.org/0009-0006-4396-5728). Está publicado en Zenodo: **https://doi.org/10.5281/zenodo.24663131**. El PDF también está en [`docs/articulo/`](docs/articulo/Prediccion_apagones_RD_Coronado_2026.pdf) y el código LaTeX al lado.
+
+Para citarlo:
+
+> Coronado Reyes, E. (2026). *Apagones en la República Dominicana: evidencia horaria 2019–2026, sobrecarga de la red de distribución y predicción con un día de antelación* (v1.0). Zenodo. https://doi.org/10.5281/zenodo.24663131
 
 Algunos resultados:
 - El modelo acierta con un AUC-ROC de 0,829 en meses que nunca vio, mejor que mirar solo lo que pasa normalmente a esa hora (0,770).

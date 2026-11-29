@@ -2,7 +2,7 @@
 
 **Tipo de publicación:** Publicación → Artículo / Preprint
 **Título:** Apagones en la República Dominicana: evidencia horaria 2019–2026, sobrecarga de la red de distribución y predicción con un día de antelación
-**Autor:** Coronado Reyes, Elvin — Investigador independiente, Santo Domingo (añadir ORCID si tienes)
+**Autor:** Coronado Reyes, Elvin — Investigador independiente, Santo Domingo · ORCID 0009-0006-4396-5728
 **Idioma:** Español (resumen también en inglés)
 **Licencia:** BSD 2-Clause "Simplified" License, también llamada licencia FreeBSD (bsd-2-clause)
 **Palabras clave:** apagones; potencia no servida; sobrecarga de transformadores; densificación urbana; predicción; aprendizaje automático; datos abiertos; SIG; República Dominicana; power outages; forecasting
